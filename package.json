@@ -1,6 +1,6 @@
 {
   "name": "@sh4de/dsh-mcp-hub",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "type": "module",
   "main": "index.js",
   "description": "MCP hub for DeepSeek Harness: a built-in MCP server manager (ctx.mcpManager, replacement for dsh-mcp-manager) registering MCP servers over Streamable HTTP with prioritized direct and SSH-tunneled upstreams, health checks, failover, DSH Go panel and server editor.",
@@ -91,8 +91,27 @@
           "icon": "link",
           "placement": [
             "session.tab",
-            "features"
+            "features",
+            "plugin"
           ]
+        }
+      ],
+      "settings.items": [
+        {
+          "id": "mcp-hub-entry",
+          "group": "plugins",
+          "kind": "panel",
+          "label": {
+            "ru": "MCP-хаб",
+            "en": "MCP hub",
+            "zh": "MCP Hub"
+          },
+          "subtitle": {
+            "ru": "MCP-серверы, апстримы и SSH-туннели",
+            "en": "MCP servers, upstreams and SSH tunnels"
+          },
+          "icon": "link",
+          "panel": "mcp-hub"
         }
       ]
     }

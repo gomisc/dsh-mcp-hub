@@ -183,7 +183,10 @@ sync/describe).
 
 The manifest declares a `dshGo` block (v1) with the `mcp-hub` panel (English title
 "MCP hub"; DSH localizes the title/UI labels according to the active locale; icon
-`link`, placement `session.tab` and `features`). The panel is registered via
+`link`, placement `session.tab`, `features` and `plugin`). It also contributes the
+native settings entry **Settings → Plugins → MCP hub** (`settings.items` id
+`mcp-hub-entry`, `kind: "panel"`, `panel: "mcp-hub"`), so the same editor is available
+from the DSH Go settings screen. The panel is registered via
 `ctx.inject(['dshGo'], ...)`; without the `dshGo` service the plugin works without it.
 The panel is visible even with empty `servers`/`servers: null`; data refreshes every
 1.5 s.
