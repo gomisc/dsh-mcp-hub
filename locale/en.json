@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCP hub",
+    "description": "Built-in MCP server manager for DeepSeek Harness (replaces dsh-mcp-manager) with a prioritized list of direct and SSH-tunneled upstreams, health checks, failover, a DSH Go panel and a server/upstream editor. It serves ctx.mcpManager itself (register/list/restart/probe/watch/authorization) and registers MCP servers over Streamable HTTP with ssh -N -T -L 127.0.0.1:<localPort>:<remoteHost>:<remotePort> tunnels. Limits: SSH key authentication only (BatchMode=yes), local forwarding binds 127.0.0.1 only, a switch changes the registration URL, stdio servers can only be added through register() by other plugins."
+  }
+}

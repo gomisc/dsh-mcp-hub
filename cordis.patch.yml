@@ -1,0 +1,9 @@
+# @sh4de/dsh-mcp-hub bundle patch: вставляет одну строку в профиль.
+# Плагин сам предоставляет сервис ctx.mcpManager (замена @deepseek-ai/dsh-mcp-manager);
+# в config.servers — описание MCP-серверов и их апстримов (см. README.md).
+# Переопределить строку можно в профиле (cordis.patch.yml) по id mcp-hub.
+- insert:
+    - id: mcp-hub
+      name: '@sh4de/dsh-mcp-hub'
+      config:
+        servers: {}

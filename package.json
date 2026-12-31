@@ -1,0 +1,100 @@
+{
+  "name": "@sh4de/dsh-mcp-hub",
+  "version": "0.2.0",
+  "type": "module",
+  "main": "index.js",
+  "description": "MCP hub for DeepSeek Harness: a built-in MCP server manager (ctx.mcpManager, replacement for dsh-mcp-manager) registering MCP servers over Streamable HTTP with prioritized direct and SSH-tunneled upstreams, health checks, failover, DSH Go panel and server editor.",
+  "license": "MIT",
+  "author": "dsh-mcp-hub contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gomisc/dsh-mcp-hub.git"
+  },
+  "homepage": "https://github.com/gomisc/dsh-mcp-hub#readme",
+  "bugs": {
+    "url": "https://github.com/gomisc/dsh-mcp-hub/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "mcp",
+    "mcp-manager",
+    "ssh-tunnel",
+    "deepseek-harness"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./typert": "./typert.host.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "manager.js",
+    "hub-remote.js",
+    "editor-core.js",
+    "client.js",
+    "typert.host.js",
+    "panel.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/plugin.test.mjs test/panel.test.mjs test/manager.test.mjs test/hub-remote.test.mjs test/client.test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "~3.20.0",
+    "zod": "4.6.6"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "ru": "MCP-хаб",
+      "en": "MCP hub"
+    },
+    "icon": "link",
+    "contributes": {
+      "panels": [
+        {
+          "id": "mcp-hub",
+          "title": {
+            "ru": "MCP-хаб",
+            "en": "MCP hub"
+          },
+          "icon": "link",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}

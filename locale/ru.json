@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCP-хаб",
+    "description": "Собственный менеджер MCP-серверов для DeepSeek Harness (замена dsh-mcp-manager): серверы Streamable HTTP со списком апстримов direct/ssh по приоритету, проверка здоровья, failover, нативная панель DSH Go и редактор серверов/апстримов. Плагин сам предоставляет сервис ctx.mcpManager (register/list/restart/probe/watch/авторизация), пробрасывает SSH-туннели ssh -N -T -L 127.0.0.1:<localPort>:<remoteHost>:<remotePort>. Ограничения: только ключевой SSH (BatchMode=yes), проброс только на 127.0.0.1, при переключении меняется URL регистрации, stdio-серверы можно добавить только через register() из других плагинов."
+  }
+}
