@@ -9,7 +9,7 @@ Short guide for maintainers. The package lives on npm as [`@sh4de/dsh-mcp-hub`](
 3. Create and push the repository/tag:
 
    ```sh
-   git tag v0.2.0
+   git tag vX.Y.Z
    git push origin main --tags
    ```
 
