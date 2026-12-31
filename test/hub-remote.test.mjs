@@ -582,11 +582,11 @@ test('action remove unsets by index/name and guards the last upstream', async ()
   assert.deepEqual(fake.state.saves[0], [{ op: 'unset', path: ['servers', 'demo', 'upstreams', '0'] }]);
   assert.deepEqual(fake.state.servers.demo.upstreams.map((item) => item.name), ['lan-ssh']);
 
-  // последний апстрим удалить нельзя
+  // последний апстрим удалить можно — сервер остаётся с пустым списком
   const last = await core.action({ action: 'remove', kind: 'upstream', server: 'solo', upstreamName: 'only' });
-  assert.equal(last.ok, false);
-  assert.equal(last.error.code, 'last-upstream');
-  assert.equal(fake.state.saves.length, 1);
+  assert.deepEqual(last, { ok: true, saved: true });
+  assert.deepEqual(fake.state.saves.at(-1), [{ op: 'unset', path: ['servers', 'solo', 'upstreams', '0'] }]);
+  assert.deepEqual(fake.state.servers.solo.upstreams, []);
 
   // перестановка апстримов извне — ищем по имени
   const reordered = createFakeEditor({

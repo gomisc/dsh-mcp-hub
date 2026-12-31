@@ -13,7 +13,7 @@
  *
  * Ошибки не бросаются наружу: результат — { ok: true, ... } или
  * { ok: false, error: { code, message } } с короткими кодами:
- * invalid-name, invalid-address, exists, not-found, last-upstream,
+ * invalid-name, invalid-address, exists, not-found,
  * header-not-found, unavailable, failed.
  */
 
@@ -442,7 +442,6 @@ export class HubCore {
       if (upstreamName.length === 0 || index < 0) {
         return fail('not-found', 'Апстрим не найден — обновите страницу');
       }
-      if (upstreams.length <= 1) return fail('last-upstream', 'Нельзя удалить последний апстрим');
       return await this.save([{
         op: 'unset',
         path: ['servers', server, 'upstreams', String(index)],

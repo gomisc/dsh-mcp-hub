@@ -664,7 +664,6 @@ test('invalid configuration: apply does not throw, logs errors, starts nothing',
           'bad name!': {
             upstreams: [{ type: 'direct', url: 'http://127.0.0.1:1/' }],
           },
-          empty_upstreams: { upstreams: [] },
           bad_ssh: {
             upstreams: [
               { type: 'ssh', ssh: {}, remoteHost: 'remote.example', remotePort: 7333 },
@@ -678,10 +677,9 @@ test('invalid configuration: apply does not throw, logs errors, starts nothing',
     });
 
     assert.ok(stub.logs.error.some((line) => line.includes('bad name!') && line.includes('name')));
-    assert.ok(stub.logs.error.some((line) => line.includes('empty_upstreams') && line.includes('upstreams')));
     assert.ok(stub.logs.error.some((line) => line.includes('bad_ssh') && line.includes('ssh.host')));
     assert.ok(stub.logs.error.some((line) => line.includes('bad_direct') && line.includes('url')));
-    assert.ok(stub.logs.error.length >= 4);
+    assert.ok(stub.logs.error.length >= 3);
 
     await sleep(150);
     assert.equal(stub.records.length, 0);
@@ -1895,7 +1893,7 @@ test('panel is registered even when servers is null, empty or invalid', async ()
 
   const invalidStub = createStubContext({ withDshGo: true });
   try {
-    assert.doesNotThrow(() => apply(invalidStub.ctx, { servers: { bad_srv: { upstreams: [] } } }));
+    assert.doesNotThrow(() => apply(invalidStub.ctx, { servers: { bad_srv: { upstreams: 'nope' } } }));
     assert.equal(invalidStub.panels.length, 1);
     const data = readPanelData(invalidStub.panels[0].def, 'ru-RU');
     assert.equal(data.summary, 'Серверы не запущены — проверьте конфиг');

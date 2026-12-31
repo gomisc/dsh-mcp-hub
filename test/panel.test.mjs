@@ -995,7 +995,7 @@ test('editor action remove: target by name, unset by index and last-upstream gua
   );
   assert.deepEqual(reordered.state.saves, [[{ op: 'unset', path: ['servers', 's2', 'upstreams', '1'] }]]);
 
-  // последний апстрим удалить нельзя
+  // последний апстрим удалить можно — сервер остаётся с пустым списком
   const solo = createFakeEditor({
     solo: { mcp: { path: '/' }, upstreams: [SAMPLE_SERVERS.demo.upstreams[0]] },
   });
@@ -1006,9 +1006,10 @@ test('editor action remove: target by name, unset by index and last-upstream gua
       locale: 'ru-RU',
       value: { submitted: true, values: { target: 'upstream|solo|lan-direct' } },
     }),
-    { toast: 'Нельзя удалить последний апстрим' },
+    { toast: 'Сохранено', refresh: true },
   );
-  assert.equal(solo.state.saves.length, 0);
+  assert.equal(solo.state.saves.length, 1);
+  assert.deepEqual(solo.state.saves[0], [{ op: 'unset', path: ['servers', 'solo', 'upstreams', '0'] }]);
 
   // цель изменилась/не найдена → тост, без записи
   for (const target of ['bogus', 'server|nope', 'upstream|demo|gone', 'upstream|nope|lan-direct', 'upstream|demo|']) {

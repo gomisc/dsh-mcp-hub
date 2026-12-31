@@ -116,7 +116,7 @@ Root `config` fields (default values):
 
 `servers.<name>`:
 
-- `upstreams` — a non-empty array, ordered by priority (the first available upstream is
+- `upstreams` — an array (it may be empty: a configured server with no upstreams is idle and can get one later), ordered by priority (the first available upstream is
   active).
   - `{ name?, type: 'direct', url, headers? }` — `url` is required, only `http://` or
     `https://`; the `path` field is rejected for direct upstreams (include the path in
@@ -254,7 +254,7 @@ What it shows and does:
   address), "Edit upstream" (target, address), "Remove" (server or upstream), "Header"
   (`Name: Value`; an empty value removes the header);
 - errors are shown as text by code (`invalid-name`, `invalid-address`, `exists`,
-  `not-found`, `last-upstream`, `header-not-found`, `unavailable`, `failed`).
+  `not-found`, `header-not-found`, `unavailable`, `failed`).
 
 Security and limitations:
 

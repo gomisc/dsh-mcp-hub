@@ -340,6 +340,15 @@ function buildPanelData(caps, getRuntimes, warn, getInfo, warnState) {
     if (running && typeof snap.activeIndex === 'number' && snap.activeIndex >= 0) activeCount += 1;
     const manual = snap.manual === true && running;
     const list = Array.isArray(snap.upstreams) ? snap.upstreams : [];
+    if (list.length === 0) {
+      upstreams.push({
+        title: server,
+        subtitle: t.noUpstreams,
+        trailing: running ? '' : t.stoppedLabel,
+        tone: !running ? 'bad' : 'muted',
+        icon: !running ? 'warning' : 'server',
+      });
+    }
     for (const upstream of list) {
       if (!upstream || typeof upstream !== 'object') continue;
       const type = upstream.type === 'ssh' ? 'ssh' : 'direct';
@@ -725,7 +734,6 @@ export function registerMcpHubPanel(ctx, { getRuntimes, getInfo, editor, log } =
         const upstreams = Array.isArray(server.upstreams) ? server.upstreams : [];
         const index = upstreams.findIndex((item) => isPlainObject(item) && item.name === target.name);
         if (index < 0) return { toast: t.targetStale };
-        if (upstreams.length <= 1) return { toast: t.lastUpstream };
         return await saveOps(
           [{ op: 'unset', path: ['servers', target.server, 'upstreams', String(index)] }],
           t,

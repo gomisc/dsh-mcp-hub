@@ -443,8 +443,8 @@ function validateServer(serverName, serverRaw, rootRaw, log, usedLocalPorts) {
   if (!isPlainObject(serverRaw)) {
     return fail('config', 'must be an object');
   }
-  if (!Array.isArray(serverRaw.upstreams) || serverRaw.upstreams.length === 0) {
-    return fail('upstreams', 'must be a non-empty array');
+  if (!Array.isArray(serverRaw.upstreams)) {
+    return fail('upstreams', 'must be an array');
   }
 
   const mcp = {
