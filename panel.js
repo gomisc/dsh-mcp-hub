@@ -94,7 +94,6 @@ const TEXTS = {
     noUpstreams: 'Нет апстримов',
     tooManyServers: 'Слишком много серверов',
     tooManyTargets: 'Слишком много целей',
-    lastUpstream: 'Нельзя удалить последний апстрим',
     serverTag: 'сервер',
     targetStale: 'Цель изменилась — откройте заново',
     headerNotFound: 'Заголовок не найден',
@@ -155,16 +154,76 @@ const TEXTS = {
     noUpstreams: 'No upstreams',
     tooManyServers: 'Too many servers',
     tooManyTargets: 'Too many targets',
-    lastUpstream: 'Cannot remove the last upstream',
     serverTag: 'server',
     targetStale: 'Target changed — reopen',
     headerNotFound: 'Header not found',
+  },
+  zh: {
+    title: 'MCP 中心',
+    noServers: '未配置服务器',
+    notRunningSummary: '服务器未启动 — 请检查配置',
+    servers: '服务器',
+    active: '活动',
+    activeLabel: '活动',
+    manualLabel: '手动选择',
+    backupLabel: '备用',
+    stoppedLabel: '已停止',
+    recheck: '检查',
+    auto: '自动',
+    recheckToast: '正在检查上游',
+    switchToast: '正在切换上游',
+    switchFailed: '切换失败',
+    autoToast: '已启用自动选择',
+    noServersToast: '未配置服务器',
+    notRunningToast: '服务器未启动',
+    hint: '手动选择会保持到点击“自动”或活动上游失效为止。',
+    addServer: '添加服务器',
+    addUpstream: '添加上游',
+    editUpstream: '修改上游',
+    remove: '删除',
+    header: '请求头',
+    addServerTitle: '新服务器',
+    addUpstreamTitle: '新上游',
+    editUpstreamTitle: '修改上游',
+    removeTitle: '删除',
+    headerTitle: 'MCP 请求头',
+    addressHelp: 'direct: http(s) URL。ssh: user@host:port remoteHost:remotePort',
+    removeHelp: '服务器或上游',
+    headerHelp: '格式 Name: Value；空值删除',
+    save: '保存',
+    fieldName: '服务器名称',
+    fieldType: '类型',
+    fieldAddress: '地址',
+    fieldServer: '服务器',
+    fieldTarget: '修改对象',
+    fieldHeader: '请求头',
+    placeholderName: 'my-server',
+    placeholderAddress: 'URL 或 user@ssh host:port',
+    placeholderHeader: 'Authorization: Bearer ${credential:...}',
+    saved: '已保存',
+    cancelled: '已取消',
+    noSettings: '设置不可用',
+    saveFailed: '保存失败',
+    invalidName: '服务器名称无效',
+    invalidType: '类型无效',
+    invalidAddress: '地址无效',
+    invalidTarget: '目标无效',
+    invalidHeader: '请求头无效',
+    serverExists: '服务器已存在',
+    noServersAction: '没有服务器 — 请先添加',
+    noUpstreams: '没有上游',
+    tooManyServers: '服务器过多',
+    tooManyTargets: '目标过多',
+    serverTag: '服务器',
+    targetStale: '目标已变更 — 请重新打开',
+    headerNotFound: '未找到请求头',
   },
 };
 
 function textsFor(locale) {
   const value = typeof locale === 'string' ? locale.toLowerCase() : '';
-  if (value.startsWith('en') || value.startsWith('zh')) return TEXTS.en;
+  if (value.startsWith('en')) return TEXTS.en;
+  if (value.startsWith('zh')) return TEXTS.zh;
   return TEXTS.ru;
 }
 
@@ -328,12 +387,14 @@ function buildPanelData(caps, getRuntimes, warn, getInfo, warnState) {
       // ignore
     }
     const summary = configured > 0 || invalid > 0 ? t.notRunningSummary : t.noServers;
-    return { summary, upstreams: [], switchOptions: [], hint: t.hint };
+    return { summary, upstreams: [], switchOptions: [], switchSelected: [], hint: t.hint };
   }
 
   let activeCount = 0;
   const upstreams = [];
   const switchOptions = [];
+  // Активные апстримы по серверам (для подсветки selected), потом фильтруются по обрезанному списку.
+  const activeValues = [];
   for (const snap of snapshots) {
     const server = String(snap.name ?? '');
     const running = snap.running !== false && snap.stopped !== true && snap.disposed !== true;
@@ -361,17 +422,23 @@ function buildPanelData(caps, getRuntimes, warn, getInfo, warnState) {
         tone: !running ? 'bad' : active ? (manual ? 'warn' : 'good') : 'muted',
         icon: !running ? 'warning' : type === 'ssh' ? 'terminal' : 'globe',
       });
+      const activeValue = `${server}|${String(upstream.index ?? '')}`;
+      if (active) activeValues.push(activeValue);
       switchOptions.push({
         label: `${server} → ${name}`,
-        value: `${server}|${String(upstream.index ?? '')}`,
+        value: activeValue,
       });
     }
   }
 
+  const limited = switchOptions.slice(0, MAX_OPTIONS);
+  const shown = new Set(limited.map((option) => option.value));
+  const switchSelected = activeValues.filter((value) => shown.has(value));
   return {
     summary: `${t.servers}: ${snapshots.length} · ${t.active}: ${activeCount}`,
     upstreams: upstreams.slice(0, MAX_LIST_ITEMS),
-    switchOptions: switchOptions.slice(0, MAX_OPTIONS),
+    switchOptions: limited,
+    switchSelected,
     hint: t.hint,
   };
 }
@@ -406,7 +473,12 @@ export function registerMcpHubPanel(ctx, { getRuntimes, getInfo, editor, log } =
       children: [
         { type: 'text', text: { $: 'data.summary' }, tone: 'muted' },
         { type: 'list', items: { $: 'data.upstreams' } },
-        { type: 'options', id: 'switch', options: { $: 'data.switchOptions' } },
+        {
+          type: 'options',
+          id: 'switch',
+          selected: { $: 'data.switchSelected' },
+          options: { $: 'data.switchOptions' },
+        },
         {
           type: 'actions',
           items: [

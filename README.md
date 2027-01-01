@@ -181,8 +181,8 @@ sync/describe).
 
 ## DSH Go panel
 
-The manifest declares a `dshGo` block (v1) with the `mcp-hub` panel (English title
-"MCP hub"; DSH localizes the title/UI labels according to the active locale; icon
+The manifest declares a `dshGo` block (v1) with the `mcp-hub` panel (ru/en/zh titles;
+DSH localizes the title/UI labels according to the active locale; icon
 `link`, placement `session.tab`, `features` and `plugin`). It also contributes the
 native settings entry **Settings → Plugins → MCP hub** (`settings.items` id
 `mcp-hub-entry`, `kind: "panel"`, `panel: "mcp-hub"`), so the same editor is available
@@ -198,13 +198,17 @@ The panel is visible even with empty `servers`/`servers: null`; data refreshes e
   `scheme://host[:port]`; ssh — `[user@]host[:port] → remoteHost:remotePort`), label
   "active"/"manual"/"backup"/"stopped".
 - `options` with id `switch`: manual switching `server → upstream` (up to 8 options).
+  The active upstream of every running server is highlighted through the `selected`
+  binding (`data.switchSelected`, an array of `server|index` values; values dropped by
+  the 8-option limit are not highlighted).
 - Buttons "Recheck" (`requestCheck` on all servers), "Auto" (`clearManual`), and the
   editor: "Add server", "Add upstream", "Edit upstream", "Remove", "Header" — DSH Go
   v1.5 prompt forms.
 - The editor writes only `servers` through `settings.mutate(ns, ops)`; `ns` is the
   profile row id (`ctx.fiber.entry.options.id`, fallback `mcp-hub`). Operations: `set`
   of a server, `set ['servers', server, 'upstreams', <length>]` (append), `set` by index
-  (edit), `unset` of an index (remove upstream; the last upstream cannot be removed),
+  (edit), `unset` of an index (remove upstream; the last upstream can be removed — the
+  server remains with an empty list),
   `unset` of a server, `set`/`unset` of a header (case-insensitive, using the actual key;
   removing a missing header returns "Header not found").
 - Targets in select fields are encoded by name: `upstream|<server>|<name>` /
@@ -227,9 +231,10 @@ The panel is visible even with empty `servers`/`servers: null`; data refreshes e
 The Web client (`client.js`, `dsh.client` in `package.json`, `exports["./client"]`)
 registers the `mcp-hub` settings section (order 30) in the `settings.section` slot. It
 opens in the DSH Web UI through **Settings → MCP hub** or through the
-`@sh4de/dsh-mcp-hub` plugin row in **Plugins**. The visible labels are provided by the
-DSH locale (the English dictionary says "MCP hub"; other locales use their own
-translations).
+`@sh4de/dsh-mcp-hub` plugin row in **Plugins**. The visible labels come from the inline
+dictionaries in `client.js` (ru/en; other locales fall back); the `locale/*.json` files
+carry the display metadata of the plugin (title/description in plugin lists), and the
+native DSH Go panel uses its own ru/en/zh texts.
 
 The Host service `ctx.mcpHub` (`hub-remote.js`, `McpHub extends TypertRemoteService`) has
 the methods `snapshot()`, `config()` and `action(request)`; the strict manifest is

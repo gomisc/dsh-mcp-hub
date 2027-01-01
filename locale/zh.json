@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCP 中心",
+    "description": "DeepSeek Harness 内置的 MCP 服务器管理器（替代 dsh-mcp-manager）：Streamable HTTP 服务器带按优先级排序的 direct/ssh 上游列表、健康检查、故障转移、DSH Go 原生面板和服务器/上游编辑器。插件自身提供 ctx.mcpManager 服务（register/list/restart/probe/watch/授权），并通过 ssh -N -T -L 127.0.0.1:<localPort>:<remoteHost>:<remotePort> 注册 SSH 隧道。限制：仅支持密钥 SSH（BatchMode=yes），本地转发仅绑定 127.0.0.1，切换时更改注册地址，stdio 服务器只能由其他插件通过 register() 添加。"
+  }
+}

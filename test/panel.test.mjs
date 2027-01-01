@@ -176,7 +176,12 @@ test('panel view: v1 stack with summary/list/options/actions/hint and ru/en labe
   );
   assert.deepEqual(ru.children[0], { type: 'text', text: { $: 'data.summary' }, tone: 'muted' });
   assert.deepEqual(ru.children[1], { type: 'list', items: { $: 'data.upstreams' } });
-  assert.deepEqual(ru.children[2], { type: 'options', id: 'switch', options: { $: 'data.switchOptions' } });
+  assert.deepEqual(ru.children[2], {
+    type: 'options',
+    id: 'switch',
+    selected: { $: 'data.switchSelected' },
+    options: { $: 'data.switchOptions' },
+  });
   assert.deepEqual(ru.children[6], { type: 'text', text: { $: 'data.hint' }, tone: 'muted' });
 
   const items = ru.children[3].items;
@@ -203,8 +208,12 @@ test('panel view: v1 stack with summary/list/options/actions/hint and ru/en labe
     assert.ok(group.items.filter((item) => item.style === 'primary').length <= 1);
   }
 
+  // регрессия §3 dsh-go-plugin-design: каждый options в view имеет selected
+  assertOptionsHaveSelected(ru);
+
   const en = def.view({}, { locale: 'en-US' });
   assert.equal(en.title, 'MCP hub');
+  assertOptionsHaveSelected(en);
   assert.equal(en.children[3].items[0].label, 'Recheck');
   assert.equal(en.children[3].items[1].label, 'Auto');
   assert.deepEqual(en.children[4].items.map((item) => item.label), [
@@ -215,11 +224,30 @@ test('panel view: v1 stack with summary/list/options/actions/hint and ru/en labe
   ]);
   assert.deepEqual(en.children[5].items, [{ label: 'Header', action: 'header', icon: 'document' }]);
 
-  // zh → en; без locale → ru
-  assert.equal(def.view({}, { locale: 'zh-CN' }).title, 'MCP hub');
+  // zh → zh-тексты; без locale → ru
+  const zh = def.view({}, { locale: 'zh-CN' });
+  assert.equal(zh.title, _panelInternals.TEXTS.zh.title);
+  assert.notEqual(zh.title, 'MCP hub');
+  assert.equal(zh.children[4].items[0].label, _panelInternals.TEXTS.zh.addServer);
   assert.equal(def.view({}, {}).title, 'MCP-хаб');
   assert.equal(def.view(undefined, undefined).title, 'MCP-хаб');
 });
+
+/** Все type='options' компоненты view (вглубь по children/items) имеют selected. */
+function assertOptionsHaveSelected(node, seen = new Set()) {
+  if (!node || typeof node !== 'object' || seen.has(node)) return;
+  seen.add(node);
+  if (Array.isArray(node)) {
+    for (const child of node) assertOptionsHaveSelected(child, seen);
+    return;
+  }
+  if (node.type === 'options') {
+    assert.notEqual(node.selected, undefined, 'options must declare selected');
+  }
+  for (const key of ['children', 'items']) {
+    if (node[key] !== undefined) assertOptionsHaveSelected(node[key], seen);
+  }
+}
 
 test('panel data: summary, upstream rows, switch options and hint for ru/en and empty state', () => {
   const { map } = makeFakeRuntimes();
@@ -257,6 +285,13 @@ test('panel data: summary, upstream rows, switch options and hint for ru/en and 
   assert.equal(typeof ru.hint, 'string');
   assert.ok(ru.hint.includes('Авто'));
 
+  // регрессия: selected — массив строк; каждое значение есть среди switchOptions
+  assert.ok(Array.isArray(ru.switchSelected));
+  assert.deepEqual(ru.switchSelected, ['demo|0', 'other|1']);
+  for (const value of ru.switchSelected) {
+    assert.ok(ru.switchOptions.some((option) => option.value === value), `selected ${value} missing`);
+  }
+
   const en = readPanelData(def, 'en-US');
   assert.equal(en.summary, 'Servers: 2 · active: 2');
   assert.equal(en.upstreams[0].trailing, 'active');
@@ -268,6 +303,7 @@ test('panel data: summary, upstream rows, switch options and hint for ru/en and 
   const emptyDef = capturePanel(() => new Map()).def;
   const emptyRu = readPanelData(emptyDef, 'ru-RU');
   assert.deepEqual(emptyRu.switchOptions, []);
+  assert.deepEqual(emptyRu.switchSelected, []);
   assert.deepEqual(emptyRu.upstreams, []);
   assert.equal(emptyRu.summary, 'Серверы не настроены');
   assert.equal(typeof emptyRu.hint, 'string');
@@ -301,6 +337,24 @@ test('panel data truncates long upstream lists to the panel limits', () => {
   assert.equal(data.switchOptions.length, 8);
   assert.equal(data.switchOptions[0].value, 'big|0');
   assert.equal(data.switchOptions[7].value, 'big|7');
+  // регрессия: активный big|0 вошёл в обрезанный список — подсвечен
+  assert.deepEqual(data.switchSelected, ['big|0']);
+  for (const value of data.switchSelected) {
+    assert.ok(data.switchOptions.some((option) => option.value === value));
+  }
+
+  // активный апстрим отброшен обрезкой до 8 → не попадает в selected
+  const late = Array.from({ length: 12 }, (_, index) => ({
+    index,
+    name: `u${index}`,
+    type: 'direct',
+    active: index === 10,
+    detail: `d${index}`,
+  }));
+  const lateMap = new Map([['big', { snapshot: () => ({ name: 'big', activeIndex: 10, manual: false, upstreams: late }) }]]);
+  const lateData = _panelInternals.buildPanelData({ locale: 'ru-RU' }, () => lateMap, () => {});
+  assert.equal(lateData.switchOptions.length, 8);
+  assert.deepEqual(lateData.switchSelected, []);
 });
 
 test('panel data emits immediately and every 1.5s until cleanup', async () => {
@@ -432,6 +486,7 @@ test('panel distinguishes an empty config from servers that did not start', () =
   assert.equal(notStarted.summary, 'Серверы не запущены — проверьте конфиг');
   assert.deepEqual(notStarted.upstreams, []);
   assert.deepEqual(notStarted.switchOptions, []);
+  assert.deepEqual(notStarted.switchSelected, []);
 
   const invalidOnly = _panelInternals.buildPanelData(
     { locale: 'en-US' },
